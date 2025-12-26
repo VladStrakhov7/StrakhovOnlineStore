@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Онлайн Магазин</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Навигация для десктопа (от 1200px) -->
+    <header class="desktop-nav">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Index">
+                    <strong>🛒 Онлайн Магазин</strong>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Index">Главная</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Catalog/Index">Каталог</a>
+                        </li>
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Profile">Личный кабинет</a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Admin/Index">Админ-панель</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" asp-page="/Cart/Index">
+                                Корзина
+                                <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    0
+                                </span>
+                            </a>
+                        </li>
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    @User.Identity?.Name
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-page="/Account/Profile">Профиль</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-page="/Account/Logout" method="post">
+                                            <button type="submit" class="dropdown-item">Выйти</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Login">Войти</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Account/Register">Регистрация</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container main-content">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Навигация для мобильных (до 1199px) -->
+    <nav class="mobile-nav">
+        <a asp-page="/Index" class="mobile-nav-item">
+            <span>🏠</span>
+            <span>Главная</span>
+        </a>
+        <a asp-page="/Catalog/Index" class="mobile-nav-item">
+            <span>📦</span>
+            <span>Каталог</span>
+        </a>
+        <a asp-page="/Cart/Index" class="mobile-nav-item">
+            <span>🛒</span>
+            <span>Корзина</span>
+        </a>
+        @if (SignInManager.IsSignedIn(User))
+        {
+            <a asp-page="/Account/Profile" class="mobile-nav-item">
+                <span>👤</span>
+                <span>Профиль</span>
+            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-page="/Admin/Index" class="mobile-nav-item">
+                    <span>⚙️</span>
+                    <span>Админ</span>
+                </a>
+            }
+        }
+        else
+        {
+            <a asp-page="/Account/Login" class="mobile-nav-item">
+                <span>🔐</span>
+                <span>Войти</span>
+            </a>
+        }
+    </nav>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

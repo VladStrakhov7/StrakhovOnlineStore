@@ -1,0 +1,65 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center mb-4">
+    <h1>🛒 Добро пожаловать в наш магазин!</h1>
+    <p class="lead">Лучшие товары по доступным ценам</p>
+</div>
+
+<!-- Быстрый поиск -->
+<div class="search-box">
+    <form method="get">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control search-input" 
+                   placeholder="Поиск товаров..." value="@Model.SearchQuery" />
+            <button class="btn btn-primary" type="submit">Поиск</button>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SearchQuery))
+{
+    <p class="mb-3">Результаты поиска: "<strong>@Model.SearchQuery</strong>"</p>
+}
+
+<!-- Список товаров -->
+@if (Model.Products.Any())
+{
+    <div class="product-grid">
+        @foreach (var product in Model.Products)
+        {
+            <div class="product-card">
+                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                {
+                    <img src="@product.ImageUrl" alt="@product.Name" class="product-image" />
+                }
+                else
+                {
+                    <div class="placeholder-image">📦</div>
+                }
+                <h3 class="product-name">@product.Name</h3>
+                <div class="product-price">@product.Price.ToString("N2") ₽</div>
+                <p class="product-description">@product.Description</p>
+                <div>
+                    <form method="post" asp-page="/Cart/Index" asp-page-handler="AddToCart">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <button type="submit" class="btn btn-primary w-100">В корзину</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="text-center mt-4">
+        <a asp-page="/Catalog/Index" class="btn btn-outline-primary">Посмотреть все товары</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <p>Товары не найдены. Попробуйте изменить параметры поиска.</p>
+        <a asp-page="/Catalog/Index" class="btn btn-primary">Перейти в каталог</a>
+    </div>
+}

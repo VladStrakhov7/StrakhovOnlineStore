@@ -1,0 +1,115 @@
+@page
+@model StrakhovOnlineStore.Pages.Catalog.IndexModel
+@{
+    ViewData["Title"] = "Каталог товаров";
+}
+
+<h1>Каталог товаров</h1>
+
+<div class="catalog-container">
+    <!-- Боковая панель фильтров (только для десктопа) -->
+    <aside class="filter-sidebar desktop-only">
+        <h3>Категории</h3>
+        <ul class="list-unstyled">
+            <li class="mb-2">
+                <a asp-page="/Catalog/Index" class="btn @(Model.SelectedCategoryId == null ? "btn-primary" : "btn-outline-secondary") w-100">
+                    Все товары
+                </a>
+            </li>
+            @foreach (var category in Model.Categories)
+            {
+                <li class="mb-2">
+                    <a asp-page="/Catalog/Index" asp-route-categoryId="@category.Id" 
+                       class="btn @(Model.SelectedCategoryId == category.Id ? "btn-primary" : "btn-outline-secondary") w-100">
+                        @category.Name
+                    </a>
+                </li>
+            }
+        </ul>
+    </aside>
+
+    <!-- Контент каталога -->
+    <div class="catalog-content">
+        <!-- Мобильные фильтры -->
+        <div class="mobile-only mb-3">
+            <select class="form-select" onchange="window.location.href = this.value">
+                @if (Model.SelectedCategoryId == null)
+                {
+                    <option value="?categoryId=" selected>Все товары</option>
+                }
+                else
+                {
+                    <option value="?categoryId=">Все товары</option>
+                }
+                @foreach (var category in Model.Categories)
+                {
+                    @if (Model.SelectedCategoryId == category.Id)
+                    {
+                        <option value="?categoryId=@category.Id" selected>@category.Name</option>
+                    }
+                    else
+                    {
+                        <option value="?categoryId=@category.Id">@category.Name</option>
+                    }
+                }
+            </select>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <div class="product-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-card">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name" class="product-image" />
+                        }
+                        else
+                        {
+                            <div class="placeholder-image">📦</div>
+                        }
+                        <h3 class="product-name">@product.Name</h3>
+                        <div class="product-price">@product.Price.ToString("N2") ₽</div>
+                        <p class="product-description">@product.Description</p>
+                        <div class="text-muted mb-2">Категория: @product.Category?.Name</div>
+                        <div class="text-muted mb-2">В наличии: @product.Stock шт.</div>
+                        <div>
+                            <form method="post" asp-page="/Cart/Index" asp-page-handler="AddToCart">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <button type="submit" class="btn btn-primary w-100">В корзину</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">
+                <p>Товары в этой категории не найдены.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .desktop-only {
+        display: none;
+    }
+
+    .mobile-only {
+        display: block;
+    }
+
+    @@media (min-width: 1200px) {
+        .desktop-only {
+            display: block;
+        }
+
+        .mobile-only {
+            display: none;
+        }
+    }
+</style>
+

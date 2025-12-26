@@ -1,0 +1,107 @@
+@page
+@model StrakhovOnlineStore.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Панель администратора";
+}
+
+<h1>Панель администратора</h1>
+<h2>Управление товарами</h2>
+
+<!-- Форма добавления товара -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3>Добавить новый товар</h3>
+    </div>
+    <div class="card-body">
+        <form method="post" asp-page-handler="AddProduct">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NewProduct.Name" class="form-label">Название</label>
+                    <input asp-for="NewProduct.Name" class="form-control" required />
+                    <span asp-validation-for="NewProduct.Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NewProduct.Price" class="form-label">Цена</label>
+                    <input asp-for="NewProduct.Price" type="number" step="0.01" class="form-control" required />
+                    <span asp-validation-for="NewProduct.Price" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NewProduct.CategoryId" class="form-label">Категория</label>
+                    <select asp-for="NewProduct.CategoryId" asp-items="Model.Categories" class="form-select" required></select>
+                    <span asp-validation-for="NewProduct.CategoryId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NewProduct.Stock" class="form-label">Количество на складе</label>
+                    <input asp-for="NewProduct.Stock" type="number" class="form-control" required />
+                    <span asp-validation-for="NewProduct.Stock" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewProduct.Description" class="form-label">Описание</label>
+                <textarea asp-for="NewProduct.Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="NewProduct.Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewProduct.ImageUrl" class="form-label">URL изображения</label>
+                <input asp-for="NewProduct.ImageUrl" class="form-control" placeholder="/images/placeholder-product.jpg" />
+                <span asp-validation-for="NewProduct.ImageUrl" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Добавить товар</button>
+        </form>
+    </div>
+</div>
+
+<!-- Список товаров -->
+<h3>Список товаров</h3>
+<div class="table-responsive">
+    <table class="table table-striped admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Изображение</th>
+                <th>Название</th>
+                <th>Категория</th>
+                <th>Цена</th>
+                <th>На складе</th>
+                <th>Описание</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model.Products)
+            {
+                <tr>
+                    <td>@product.Id</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name" style="width: 50px; height: 50px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div style="width: 50px; height: 50px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">📦</div>
+                        }
+                    </td>
+                    <td>@product.Name</td>
+                    <td>@product.Category?.Name</td>
+                    <td>@product.Price.ToString("N2") ₽</td>
+                    <td>@product.Stock</td>
+                    <td>@(product.Description.Length > 50 ? product.Description.Substring(0, 50) + "..." : product.Description)</td>
+                    <td>
+                        <form method="post" asp-page-handler="DeleteProduct" onsubmit="return confirm('Вы уверены, что хотите удалить этот товар?');">
+                            <input type="hidden" name="id" value="@product.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

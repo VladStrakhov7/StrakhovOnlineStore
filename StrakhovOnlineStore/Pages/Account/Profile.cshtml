@@ -1,0 +1,40 @@
+@page
+@model StrakhovOnlineStore.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+}
+
+<h1>Личный кабинет</h1>
+
+@if (Model.UserInfo != null)
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Информация о пользователе</h3>
+                    <p><strong>Email:</strong> @Model.UserInfo.Email</p>
+                    <p><strong>Имя пользователя:</strong> @Model.UserInfo.UserName</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">История заказов</h3>
+                    <p class="text-muted">История заказов будет доступна после реализации функции оформления заказов.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <p>Ошибка загрузки данных пользователя.</p>
+    </div>
+}
+
